@@ -1,0 +1,3357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match &amp; Click — Classroom Switchboard Semiotic Mapping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Frustration Palette (Slides 1 - 3) */
+      --bg-tension-deep: #151116;
+      --bg-tension-mid: #24141A;
+      --bg-tension-warm: #2B151D;
+      --bg-blackout: #0B0A0F;
+      --coral-alert: #FF6B57;
+      --amber-stress: #FF9F43;
+      --chalk-cream: #F6EFE4;
+      --chalk-soft: rgba(246, 239, 228, 0.86);
+      --chalk-muted: rgba(246, 239, 228, 0.6);
+
+      /* Clarity Palette (Iteration 3 Modal & Slide 5 Finale) */
+      --teal-deep: #122B38;
+      --teal-deeper: #0E222D;
+      --teal-clarity: #132D3B;
+      --mint-canvas: #EEF7F5;
+      --daylight-paper: #FAF8F2;
+      --ink-clarity: #142832;
+      --ink-soft: rgba(20, 40, 50, 0.8);
+      --clarity-accent: #2A9D8F;
+
+      /* Exact Switch-Matching Solid Monkey Triad */
+      --monkey-red: #E64942;
+      --monkey-blue: #2589BD;
+      --monkey-gold: #F4B942;
+
+      --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-tension-deep);
+      color: var(--chalk-cream);
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-display);
+      background-color: var(--bg-tension-deep);
+      /* IMPORTANT: clip instead of hidden so position:sticky works reliably */
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* =====================================================================
+       FIXED TOP 4-STEP PROGRESS STEPPER
+       Stays above modals (z-index: 60) so active phase shifts live
+       ===================================================================== */
+    .progress-bar-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      width: 100%;
+      padding: clamp(12px, 2vh, 20px) clamp(16px, 4vw, 44px) clamp(10px, 1.8vh, 16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(16, 12, 18, 0.9) 0%, rgba(16, 12, 18, 0.45) 75%, rgba(16, 12, 18, 0) 100%);
+      transition: background 0.32s ease, backdrop-filter 0.32s ease;
+      pointer-events: none;
+    }
+
+    .progress-bar-container.is-scrolled {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(15, 11, 17, 0.94) 0%, rgba(15, 11, 17, 0.78) 82%, rgba(15, 11, 17, 0) 100%);
+    }
+
+    .progress-bar-container.nav--light {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(250, 248, 242, 0.96) 0%, rgba(250, 248, 242, 0.88) 82%, rgba(250, 248, 242, 0) 100%);
+    }
+
+    .progress-stepper {
+      pointer-events: auto;
+      list-style: none;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      width: min(90%, 960px);
+      min-width: 280px;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font: inherit;
+    }
+
+    .step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 107, 87, 0.38);
+      background-color: rgba(37, 21, 27, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .nav--light .step-dot {
+      border-color: rgba(20, 40, 50, 0.25);
+      background-color: rgba(255, 255, 255, 0.95);
+    }
+
+    .step-dot-inner {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: transparent;
+      transition: all 0.25s ease;
+    }
+
+    .step-label {
+      margin-top: 7px;
+      font-family: var(--font-display);
+      font-size: clamp(0.74rem, 1.1vw, 0.95rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(246, 239, 228, 0.48);
+      transition: color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .nav--light .step-label {
+      color: rgba(20, 40, 50, 0.48);
+    }
+
+    .step-connector {
+      flex-grow: 1;
+      height: 2.5px;
+      margin: 12px clamp(8px, 1.5vw, 18px) 0;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      transition: background 0.28s ease;
+    }
+
+    .nav--light .step-connector {
+      background: rgba(20, 40, 50, 0.16);
+    }
+
+    .step--active .step-dot {
+      border-color: var(--coral-alert);
+      background-color: rgba(255, 107, 87, 0.24);
+      box-shadow: 0 0 18px rgba(255, 107, 87, 0.5);
+    }
+
+    .step--active .step-dot-inner {
+      background-color: var(--coral-alert);
+    }
+
+    .step--active .step-label {
+      color: var(--chalk-cream);
+      font-weight: 800;
+    }
+
+    .nav--light .step--active .step-dot {
+      border-color: var(--clarity-accent);
+      background-color: rgba(42, 157, 143, 0.18);
+      box-shadow: 0 0 16px rgba(42, 157, 143, 0.4);
+    }
+
+    .nav--light .step--active .step-dot-inner {
+      background-color: var(--clarity-accent);
+    }
+
+    .nav--light .step--active .step-label {
+      color: var(--ink-clarity);
+      font-weight: 800;
+    }
+
+    .step--completed .step-dot {
+      border-color: var(--amber-stress);
+      background-color: var(--amber-stress);
+    }
+
+    .nav--light .step--completed .step-dot {
+      border-color: var(--monkey-blue);
+      background-color: var(--monkey-blue);
+    }
+
+    .step--completed .step-dot-inner {
+      width: 7px;
+      height: 7px;
+      background-color: #FFF;
+    }
+
+    .step--completed .step-label {
+      color: rgba(246, 239, 228, 0.74);
+    }
+
+    .nav--light .step--completed .step-label {
+      color: rgba(20, 40, 50, 0.74);
+    }
+
+    .step-connector--completed {
+      background: linear-gradient(90deg, var(--amber-stress), var(--coral-alert));
+    }
+
+    .nav--light .step-connector--completed {
+      background: linear-gradient(90deg, var(--monkey-blue), var(--clarity-accent));
+    }
+
+    /* =====================================================================
+       MAIN LONG-STRIP WRAPPER
+       ===================================================================== */
+    .story-strip {
+      position: relative;
+      width: 100%;
+      overflow-x: clip;
+    }
+
+    /* =====================================================================
+       SLIDE 1 — HERO COVER (CLEAN ATMOSPHERIC DARK FRUSTRATION CANVAS)
+       NO classroom background photo, NO eyebrow, NO speech bubble, NO caption
+       ===================================================================== */
+    .slide-hero {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 52% at 22% 28%, rgba(255, 107, 87, 0.14) 0%, transparent 66%),
+        radial-gradient(ellipse 62% 48% at 78% 68%, rgba(255, 159, 67, 0.12) 0%, transparent 64%),
+        linear-gradient(180deg, #151116 0%, #1D1218 52%, #24141A 100%);
+      padding: clamp(110px, 14vh, 140px) clamp(22px, 6vw, 72px) clamp(56px, 8vh, 88px);
+      isolation: isolate;
+    }
+
+    .slide-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 159, 67, 0.09) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent 100%);
+    }
+
+    .hero-beam {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      width: min(56vw, 780px);
+      height: min(32vw, 380px);
+      filter: blur(26px);
+      opacity: 0.72;
+    }
+
+    .hero-beam--left {
+      left: -10vw;
+      top: 16vh;
+      background: radial-gradient(ellipse 75% 35% at 20% 50%, rgba(255, 107, 87, 0.22) 0%, rgba(255, 159, 67, 0.06) 52%, transparent 80%);
+      transform: rotate(-18deg);
+    }
+
+    .hero-beam--right {
+      right: -10vw;
+      bottom: 14vh;
+      background: radial-gradient(ellipse 75% 35% at 80% 50%, rgba(255, 159, 67, 0.18) 0%, rgba(255, 107, 87, 0.06) 52%, transparent 80%);
+      transform: rotate(-14deg);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(20px, 3.2vh, 30px);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 10.5vw, 8.6rem);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.038em;
+      background: linear-gradient(180deg, #FFE6C4 0%, #FFA86B 48%, #FF6B57 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 32px rgba(255, 107, 87, 0.28)) drop-shadow(0 14px 32px rgba(0, 0, 0, 0.6));
+    }
+
+    .hero-tease {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3.4vw, 2.7rem);
+      font-weight: 800;
+      color: var(--chalk-cream);
+      letter-spacing: -0.022em;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-subtitle {
+      max-width: 740px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.95rem, 1.55vw, 1.24rem);
+      line-height: 1.58;
+      color: var(--chalk-soft);
+    }
+
+    .hero-scroll-cue {
+      position: absolute;
+      bottom: clamp(24px, 4vh, 40px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 228, 0.45);
+      pointer-events: none;
+    }
+
+    .hero-scroll-line {
+      width: 1.5px;
+      height: 30px;
+      background: linear-gradient(180deg, var(--coral-alert), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { transform: scaleY(0.65); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* =====================================================================
+       SLIDE 2 — PART A: SCROLL-DRIVEN CLASSROOM ZOOM SCENE (360vh STICKY)
+       ===================================================================== */
+    .slide-2-wrapper {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #24141A 0%, #2B151D 100%);
+    }
+
+    .scroll-scene-track {
+      position: relative;
+      width: 100%;
+      height: 360vh;
+    }
+
+    .scroll-scene-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #120E14;
+      isolation: isolate;
+    }
+
+    .scene-layer-classroom {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      transform-origin: 6% 55%;
+      will-change: transform, opacity;
+    }
+
+    .scene-layer-classroom img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    .scene-layer-switchboard {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .scene-layer-switchboard img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    .scene-dark-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: rgba(15, 10, 14, 0.58);
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* Teacher Speech Bubble hovering over the teacher (top: 24%, right: 14%) */
+    .scene-teacher-bubble {
+      position: absolute;
+      top: 24%;
+      right: 14%;
+      z-index: 4;
+      max-width: min(440px, 82vw);
+      background-color: #FFFFFF;
+      color: #1A1519;
+      padding: clamp(16px, 2.2vw, 22px) clamp(20px, 2.8vw, 28px);
+      border-radius: 22px;
+      border: 2.5px solid rgba(255, 159, 67, 0.72);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48);
+      font-family: var(--font-display);
+      font-size: clamp(1.02rem, 1.7vw, 1.38rem);
+      font-weight: 800;
+      line-height: 1.32;
+      will-change: opacity, transform;
+    }
+
+    .scene-teacher-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -12px;
+      left: 58%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 20px;
+      height: 20px;
+      background-color: #FFFFFF;
+      border-right: 2.5px solid rgba(255, 159, 67, 0.72);
+      border-bottom: 2.5px solid rgba(255, 159, 67, 0.72);
+    }
+
+    /* Confused Monkey + Strong First Sentence Overlay Stage */
+    .scene-reveal-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(86px, 11vh, 118px) clamp(20px, 6vw, 72px) clamp(28px, 5vh, 52px);
+      pointer-events: none;
+    }
+
+    .scene-reveal-grid {
+      width: 100%;
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.78fr);
+      gap: clamp(24px, 4.5vw, 56px);
+      align-items: center;
+    }
+
+    .scene-hook-text-wrap {
+      opacity: 0;
+      transform: translateY(28px);
+      will-change: opacity, transform;
+    }
+
+    .scene-hook-headline {
+      font-family: var(--font-mono);
+      font-size: clamp(1.4rem, 3.1vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.34;
+      color: var(--chalk-cream);
+      text-align: left;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.78);
+    }
+
+    .scene-hook-headline .highlight-coral {
+      color: var(--coral-alert);
+    }
+
+    .scene-monkey-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transform: scale(0.65);
+      will-change: opacity, transform;
+    }
+
+    .confused-sticker-svg {
+      width: clamp(210px, 25vw, 310px);
+      height: auto;
+      filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.6));
+    }
+
+    @keyframes floatQuestion {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .q-float {
+      animation: floatQuestion 2.4s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       SLIDE 2 — PART B: 92% STAT + WHATSAPP POLL DROPDOWN
+       ===================================================================== */
+    .slide-2-stat-band {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #181016 0%, #2B151D 100%);
+      padding: clamp(64px, 9vh, 108px) clamp(20px, 5vw, 68px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .section-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(32px, 5vh, 52px);
+    }
+
+    .stat-evidence-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.35fr);
+      gap: clamp(22px, 3.5vw, 40px);
+      align-items: stretch;
+    }
+
+    .stat-card-alert {
+      background: linear-gradient(155deg, rgba(66, 26, 36, 0.94) 0%, rgba(36, 17, 24, 0.98) 100%);
+      border: 1.5px solid rgba(255, 107, 87, 0.42);
+      border-radius: 20px;
+      padding: clamp(30px, 3.8vw, 44px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.46);
+    }
+
+    .stat-big-num {
+      font-family: var(--font-display);
+      font-size: clamp(3.8rem, 6.4vw, 5.6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--coral-alert);
+    }
+
+    .stat-card-desc {
+      font-family: var(--font-mono);
+      font-size: clamp(0.92rem, 1.25vw, 1.08rem);
+      line-height: 1.55;
+      color: var(--chalk-soft);
+    }
+
+    .story-dropdown {
+      width: 100%;
+      background-color: rgba(29, 17, 23, 0.9);
+      border: 1.5px solid rgba(255, 159, 67, 0.3);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+      align-self: center;
+    }
+
+    .story-dropdown-toggle {
+      list-style: none;
+      cursor: pointer;
+      padding: clamp(18px, 2.3vh, 25px) clamp(20px, 2.8vw, 30px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.4vw, 1.22rem);
+      font-weight: 700;
+      color: var(--chalk-cream);
+      user-select: none;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .story-dropdown-toggle::-webkit-details-marker {
+      display: none;
+    }
+
+    .story-dropdown-toggle:hover {
+      background-color: rgba(255, 107, 87, 0.12);
+      color: var(--amber-stress);
+    }
+
+    .dropdown-chevron {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: var(--amber-stress);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-dropdown[open] .dropdown-chevron {
+      transform: rotate(180deg);
+    }
+
+    .story-dropdown-body {
+      padding: clamp(18px, 2.5vh, 26px) clamp(20px, 2.8vw, 30px) clamp(24px, 3vh, 30px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr);
+      gap: 24px;
+      align-items: center;
+      text-align: left;
+    }
+
+    .dropdown-copy {
+      font-family: var(--font-mono);
+      font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+      line-height: 1.62;
+      color: var(--chalk-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dropdown-copy strong {
+      color: var(--amber-stress);
+    }
+
+    /* =====================================================================
+       SLIDE 3 — WHY IT MATTERS (TRIAL & ERROR PHASE BEGINS HERE)
+       ===================================================================== */
+    .slide-3-why {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #2B151D 0%, #1C1117 65%, #0B0A0F 100%);
+      padding: clamp(72px, 10vh, 116px) clamp(20px, 5vw, 68px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .slide-3-why::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 159, 67, 0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .skeptic-grid {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: clamp(28px, 4.5vw, 58px);
+      align-items: center;
+    }
+
+    .skeptic-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: clamp(16px, 2.4vh, 24px);
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section-pill--alert {
+      background-color: rgba(255, 107, 87, 0.16);
+      border: 1px solid rgba(255, 107, 87, 0.42);
+      color: var(--coral-alert);
+    }
+
+    .section-pill--clarity {
+      background-color: rgba(42, 157, 143, 0.15);
+      border: 1px solid rgba(42, 157, 143, 0.42);
+      color: #156B61;
+    }
+
+    .skeptic-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.6vw, 3.15rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--chalk-cream);
+    }
+
+    .skeptic-points {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .skeptic-point {
+      background-color: rgba(255, 255, 255, 0.045);
+      border-left: 3.5px solid var(--amber-stress);
+      border-radius: 0 12px 12px 0;
+      padding: 15px 18px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.88rem, 1.2vw, 1.04rem);
+      line-height: 1.56;
+      color: var(--chalk-soft);
+    }
+
+    .narrative-glue {
+      width: 100%;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 107, 87, 0.18) 0%, rgba(255, 159, 67, 0.1) 100%);
+      border: 1.5px solid rgba(255, 107, 87, 0.38);
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 1.65vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.35;
+      color: #FFD9B8;
+    }
+
+    /* Clean Uncropped Media Frames */
+    .media-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #120E14;
+      border: 1.5px solid rgba(246, 239, 228, 0.16);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-frame--light {
+      background-color: #FFFFFF;
+      border-color: rgba(20, 40, 50, 0.14);
+      box-shadow: 0 16px 38px rgba(20, 40, 50, 0.1);
+    }
+
+    .media-contain-box {
+      width: 100%;
+      background-color: rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .media-frame--light .media-contain-box {
+      background-color: #FFFFFF;
+      padding: 12px;
+    }
+
+    .media-contain-box img {
+      width: 100%;
+      height: auto;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+      cursor: zoom-in;
+      border-radius: 8px;
+      transition: transform 0.3s ease;
+    }
+
+    .media-contain-box img:hover {
+      transform: scale(1.015);
+    }
+
+    .media-caption {
+      padding: 11px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--chalk-muted);
+      background-color: rgba(12, 10, 14, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .media-frame--light .media-caption {
+      background-color: #F4F8F7;
+      color: var(--ink-soft);
+      border-top: 1px solid rgba(20, 40, 50, 0.08);
+    }
+
+    .drive-open-link {
+      color: var(--amber-stress);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .media-frame--light .drive-open-link {
+      color: var(--monkey-blue);
+    }
+
+    .drive-open-link:hover {
+      text-decoration: underline;
+    }
+
+    .img-fallback-card {
+      padding: 28px 20px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    /* Reveal Animations */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+
+    /* =====================================================================
+       SLIDE 4 & SLIDE 5 — SHARED SWITCHBOARD + WARM-WHITE SPOTLIGHT STAGE
+       ===================================================================== */
+    .zone-blackout {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(ellipse 68% 44% at 62% 20%, rgba(255, 200, 110, 0.045) 0%, transparent 70%),
+        linear-gradient(180deg, #0B0A0F 0%, #0E0D14 60%, #0B0B11 100%);
+      color: var(--chalk-cream);
+      padding: clamp(76px, 10vh, 116px) clamp(20px, 5vw, 68px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .zone-finale {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #0B0B11 0%, #122B38 14%, #0E222D 100%);
+      color: #F4FBF9;
+      padding: clamp(84px, 11vh, 128px) clamp(20px, 5vw, 68px) clamp(92px, 12vh, 136px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .stage-header {
+      text-align: center;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stage-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.028em;
+    }
+
+    .stage-subtitle {
+      font-family: var(--font-mono);
+      font-size: clamp(0.92rem, 1.32vw, 1.1rem);
+      line-height: 1.55;
+      color: var(--chalk-muted);
+    }
+
+    .switchboard-stage {
+      width: 100%;
+      max-width: 1260px;
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: clamp(24px, 3.6vw, 44px);
+      align-items: center;
+      position: relative;
+    }
+
+    /* Realistic Wall Switchplate */
+    .wall-plate {
+      position: relative;
+      background: linear-gradient(165deg, #27252D 0%, #17161C 100%);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.14),
+        0 26px 56px rgba(0, 0, 0, 0.68);
+    }
+
+    .wall-plate--clarity {
+      background: linear-gradient(165deg, #FFFFFF 0%, #EBF3F1 100%);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        0 26px 56px rgba(0, 0, 0, 0.42);
+    }
+
+    .plate-screws {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .plate-screw {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #666370, #2E2C36);
+      position: relative;
+    }
+
+    .wall-plate--clarity .plate-screw {
+      background: radial-gradient(circle at 35% 35%, #CBD5D3, #8FA19E);
+    }
+
+    .plate-screw::after {
+      content: "";
+      position: absolute;
+      inset: 4px 1.5px;
+      background: rgba(0, 0, 0, 0.45);
+      transform: rotate(-30deg);
+    }
+
+    .plate-heading {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 228, 0.58);
+      text-align: center;
+    }
+
+    .wall-plate--clarity .plate-heading {
+      color: rgba(20, 40, 50, 0.76);
+    }
+
+    .switches-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      align-items: center;
+    }
+
+    /* Tactile 3D Rocker Switch Button */
+    .rocker-switch {
+      position: relative;
+      width: 96px;
+      height: 76px;
+      border-radius: 14px;
+      border: 2px solid #35333E;
+      background: #0F0E13;
+      padding: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .wall-plate--clarity .rocker-switch {
+      background: #CFDCD9;
+      border-color: #B4C5C1;
+    }
+
+    .rocker-switch:hover {
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .wall-plate--clarity .rocker-switch:hover {
+      border-color: rgba(20, 40, 50, 0.42);
+    }
+
+    .rocker-switch:active {
+      transform: scale(0.97);
+    }
+
+    .rocker-switch:focus-visible {
+      outline: 2.5px solid var(--amber-stress);
+      outline-offset: 4px;
+    }
+
+    .rocker-face {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #E8E3D9 0%, #D5CEC2 52%, #C0B8AA 100%);
+      box-shadow:
+        inset 0 6px 8px rgba(255, 255, 255, 0.74),
+        inset 0 -8px 10px rgba(0, 0, 0, 0.28),
+        0 4px 10px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 8px;
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .rocker-switch.is-on .rocker-face {
+      background: linear-gradient(180deg, #CFC8BB 0%, #E7E1D5 48%, #F8F4EC 100%);
+      box-shadow:
+        inset 0 8px 10px rgba(0, 0, 0, 0.25),
+        inset 0 -6px 8px rgba(255, 255, 255, 0.88),
+        0 1px 4px rgba(0, 0, 0, 0.35);
+      transform: translateY(1px);
+    }
+
+    .rocker-led {
+      width: 18px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: rgba(40, 36, 44, 0.25);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rocker-switch.is-on .rocker-led {
+      background-color: #FFCB56;
+      box-shadow: 0 0 10px rgba(255, 203, 86, 0.95);
+    }
+
+    .rocker-ridge {
+      width: 44%;
+      height: 2px;
+      border-radius: 2px;
+      background-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .rocker-color-strip {
+      width: 78%;
+      height: 15px;
+      border-radius: 5px;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32), 0 1px 3px rgba(0, 0, 0, 0.22);
+    }
+
+    .rocker-switch[data-swatch="gold"].is-on {
+      box-shadow: 0 0 18px rgba(244, 185, 66, 0.55);
+      border-color: var(--monkey-gold);
+    }
+
+    .rocker-switch[data-swatch="red"].is-on {
+      box-shadow: 0 0 18px rgba(230, 73, 66, 0.55);
+      border-color: var(--monkey-red);
+    }
+
+    .rocker-switch[data-swatch="blue"].is-on {
+      box-shadow: 0 0 18px rgba(37, 137, 189, 0.55);
+      border-color: var(--monkey-blue);
+    }
+
+    /* 3 Spotlight Cards Stage */
+    .spotlight-cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 2.2vw, 26px);
+      align-items: stretch;
+      padding-top: 52px;
+    }
+
+    .finale-grid {
+      padding-top: 104px;
+    }
+
+    .spotlight-bay {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Neutral Warm-White Ceiling Lamp (Identical on Slide 4 & Slide 5!) */
+    .ceiling-lamp {
+      position: absolute;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .lamp-stem {
+      width: 4px;
+      height: 14px;
+      background: #3A3844;
+    }
+
+    .lamp-hood {
+      width: 48px;
+      height: 18px;
+      border-radius: 18px 18px 4px 4px;
+      background: linear-gradient(180deg, #43404F 0%, #23212A 100%);
+      border-bottom: 2px solid #575466;
+    }
+
+    .lamp-bulb {
+      width: 24px;
+      height: 7px;
+      border-radius: 0 0 12px 12px;
+      background: #2C2A34;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .spotlight-bay.is-lit .lamp-bulb {
+      background: #FFF6D0;
+      box-shadow: 0 4px 26px 8px rgba(255, 224, 130, 0.85);
+    }
+
+    /* Neutral Warm-White Volumetric Spotlight Cone (Identical on Slide 4 & Slide 5!) */
+    .spotlight-cone {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140%;
+      height: calc(100% + 44px);
+      clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
+      background: linear-gradient(180deg,
+        rgba(255, 232, 155, 0.42) 0%,
+        rgba(255, 224, 138, 0.16) 44%,
+        rgba(255, 224, 138, 0.03) 82%,
+        transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      mix-blend-mode: screen;
+    }
+
+    .spotlight-bay.is-lit .spotlight-cone {
+      opacity: 1;
+    }
+
+    /* HANGING MONKEYS ON SLIDE 5:
+       100% VIVID exact switch-matching color at ALL times (NO dimming, NO opacity/brightness drop!) */
+    .hanging-monkey-wrap {
+      position: absolute;
+      top: -102px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.42));
+    }
+
+    .spotlight-bay.is-lit .hanging-monkey-wrap {
+      animation: monkeySwing 1.5s ease-in-out 1;
+    }
+
+    @keyframes monkeySwing {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(-50%) rotate(7deg); }
+      55% { transform: translateX(-50%) rotate(-5deg); }
+      80% { transform: translateX(-50%) rotate(2.5deg); }
+    }
+
+    /* MINIMAL ITERATION CARDS (Slide 4) */
+    .minimal-iter-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      background: linear-gradient(168deg, #1E1C26 0%, #14131B 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+      color: var(--chalk-cream);
+      font-family: inherit;
+      opacity: 0.14;
+      filter: brightness(0.42) saturate(0.2) blur(1.2px);
+      transform: scale(0.985);
+      pointer-events: none;
+      cursor: default;
+      transition:
+        opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.32s ease,
+        box-shadow 0.32s ease;
+    }
+
+    .spotlight-bay.is-lit .minimal-iter-card {
+      opacity: 1;
+      filter: brightness(1) saturate(1) blur(0);
+      transform: scale(1);
+      pointer-events: auto;
+      cursor: pointer;
+      border-color: rgba(255, 224, 138, 0.6);
+      box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.65),
+        0 0 38px rgba(255, 214, 120, 0.18);
+    }
+
+    .spotlight-bay.is-lit .minimal-iter-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #FFCB56;
+      box-shadow:
+        0 30px 64px rgba(0, 0, 0, 0.72),
+        0 0 46px rgba(255, 203, 86, 0.3);
+    }
+
+    .minimal-iter-card:focus-visible {
+      outline: 2.5px solid #FFCB56;
+      outline-offset: 4px;
+    }
+
+    .card-open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 203, 86, 0.16);
+      border: 1px solid rgba(255, 203, 86, 0.5);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #FFCB56;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .spotlight-bay.is-lit .card-open-pill {
+      opacity: 1;
+    }
+
+    .spot-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .spot-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 228, 0.68);
+    }
+
+    .spot-card-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 1.55vw, 1.38rem);
+      font-weight: 800;
+      line-height: 1.24;
+      color: var(--chalk-cream);
+    }
+
+    .spot-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .spot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* FINALE CARDS (Slide 5) */
+    .spot-card--finale {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      min-height: 410px;
+      border-radius: 18px;
+      background: #152F3D;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+      color: rgba(244, 251, 249, 0.6);
+      opacity: 0.18;
+      filter: brightness(0.45) saturate(0.25) blur(1px);
+      transform: scale(0.985);
+      transition:
+        opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.38s ease,
+        box-shadow 0.38s ease,
+        background 0.38s ease;
+    }
+
+    .spotlight-bay.is-lit .spot-card--finale {
+      opacity: 1;
+      filter: brightness(1) saturate(1) blur(0);
+      transform: scale(1);
+      background: var(--daylight-paper);
+      color: var(--ink-clarity);
+      border: 2px solid rgba(255, 224, 138, 0.72);
+      box-shadow:
+        0 24px 54px rgba(0, 0, 0, 0.45),
+        0 0 36px rgba(255, 224, 138, 0.18);
+    }
+
+    .spotlight-bay.is-lit .spot-card--finale .spot-num {
+      color: rgba(20, 40, 50, 0.62);
+    }
+
+    .spotlight-bay.is-lit .spot-card--finale .spot-card-title {
+      color: var(--ink-clarity);
+    }
+
+    .spot-card--finale .spot-card-text {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.56;
+      color: var(--ink-soft);
+    }
+
+    .spot-thumb-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .spotlight-bay.is-lit .spot-card--finale .spot-thumb {
+      border-color: rgba(20, 40, 50, 0.14);
+      background: #EDF3F2;
+    }
+
+    .spotlight-bay.is-lit .spot-card--finale .spot-thumb img {
+      cursor: zoom-in;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .status-badge--fail {
+      background: rgba(255, 107, 87, 0.18);
+      border: 1px solid rgba(255, 107, 87, 0.55);
+      color: #FF8E7E;
+    }
+
+    .status-badge--clutter {
+      background: rgba(255, 159, 67, 0.18);
+      border: 1px solid rgba(255, 159, 67, 0.55);
+      color: #FFC078;
+    }
+
+    .status-badge--red {
+      background: rgba(230, 73, 66, 0.14);
+      border: 1px solid rgba(230, 73, 66, 0.5);
+      color: #C9302A;
+    }
+
+    .status-badge--blue {
+      background: rgba(37, 137, 189, 0.14);
+      border: 1px solid rgba(37, 137, 189, 0.5);
+      color: #196B96;
+    }
+
+    .status-badge--gold {
+      background: rgba(244, 185, 66, 0.24);
+      border: 1px solid rgba(217, 154, 24, 0.55);
+      color: #8C5E00;
+    }
+
+    .theme-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .theme-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(37, 137, 189, 0.12);
+      border: 1px solid rgba(37, 137, 189, 0.3);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #165B80;
+    }
+
+    .closing-sticker-stage {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .closing-thumbs-svg {
+      width: 184px;
+      height: auto;
+      filter: drop-shadow(0 12px 20px rgba(20, 40, 50, 0.2));
+      transition: transform 0.3s ease;
+    }
+
+    .closing-thumbs-svg:hover {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .closing-speech-bubble {
+      position: relative;
+      background: var(--ink-clarity);
+      color: #FFF6DC;
+      border: 2px solid var(--monkey-gold);
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 1.45vw, 1.24rem);
+      font-weight: 800;
+      line-height: 1.32;
+      box-shadow: 0 14px 30px rgba(20, 40, 50, 0.22);
+    }
+
+    .closing-speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: var(--ink-clarity);
+      border-left: 2px solid var(--monkey-gold);
+      border-top: 2px solid var(--monkey-gold);
+    }
+
+    .closing-speech-bubble span {
+      color: var(--monkey-gold);
+    }
+
+    /* =====================================================================
+       NEARLY FULL-WIDTH ITERATION POP-UP DIALOG MODALS
+       width: min(96vw, 1520px); max-width: 96vw; max-height: 93vh;
+       ===================================================================== */
+    .iter-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 7, 12, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(78px, 10vh, 96px) 2vw 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .iter-modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .iter-modal-dialog {
+      width: min(96vw, 1520px);
+      max-width: 96vw;
+      max-height: min(93vh, calc(100dvh - 104px));
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 34px 82px rgba(0, 0, 0, 0.76);
+    }
+
+    .iter-modal-backdrop.is-open .iter-modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .iter-modal-dialog--dark {
+      background: linear-gradient(165deg, #24151B 0%, #151116 100%);
+      border: 1.5px solid rgba(255, 107, 87, 0.38);
+      color: var(--chalk-cream);
+    }
+
+    .iter-modal-dialog--amber {
+      background: linear-gradient(165deg, #251B14 0%, #151215 100%);
+      border: 1.5px solid rgba(255, 159, 67, 0.42);
+      color: var(--chalk-cream);
+    }
+
+    .iter-modal-dialog--clarity {
+      background: var(--daylight-paper);
+      border: 2px solid rgba(42, 157, 143, 0.44);
+      color: var(--ink-clarity);
+    }
+
+    .modal-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px clamp(18px, 3vw, 34px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .iter-modal-dialog--clarity .modal-header {
+      border-bottom-color: rgba(20, 40, 50, 0.12);
+      background: rgba(238, 247, 245, 0.92);
+    }
+
+    .modal-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--chalk-cream);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-back-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateX(-2px);
+    }
+
+    .iter-modal-dialog--clarity .modal-back-btn {
+      background: rgba(20, 40, 50, 0.07);
+      border-color: rgba(20, 40, 50, 0.2);
+      color: var(--ink-clarity);
+    }
+
+    .iter-modal-dialog--clarity .modal-back-btn:hover {
+      background: rgba(42, 157, 143, 0.16);
+      border-color: var(--clarity-accent);
+    }
+
+    .modal-close-x {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--chalk-cream);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close-x:hover {
+      background: rgba(255, 107, 87, 0.26);
+      transform: rotate(90deg);
+    }
+
+    .iter-modal-dialog--clarity .modal-close-x {
+      background: rgba(20, 40, 50, 0.07);
+      border-color: rgba(20, 40, 50, 0.2);
+      color: var(--ink-clarity);
+    }
+
+    .iter-modal-dialog--clarity .modal-close-x:hover {
+      background: rgba(230, 73, 66, 0.15);
+      color: var(--monkey-red);
+    }
+
+    .modal-scroll-body {
+      overflow-y: auto;
+      padding: clamp(24px, 3.2vw, 44px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(24px, 3.4vh, 36px);
+    }
+
+    /* Iteration 1 Modal Layout */
+    .iter-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: clamp(24px, 3.5vw, 44px);
+      align-items: center;
+    }
+
+    .iter-detail-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .iter-detail-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.2vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .iter-detail-p {
+      font-family: var(--font-mono);
+      font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+      line-height: 1.64;
+      color: var(--chalk-soft);
+    }
+
+    .iter-insight-box {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: rgba(255, 107, 87, 0.13);
+      border-left: 4px solid var(--coral-alert);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.56;
+      color: #FFD9D2;
+    }
+
+    .iter-insight-box--amber {
+      background: rgba(255, 159, 67, 0.13);
+      border-left-color: var(--amber-stress);
+      color: #FFE4BD;
+    }
+
+    .iter-refinement-box {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(42, 157, 143, 0.15);
+      border-left: 4px solid var(--clarity-accent);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.54;
+      color: #B9F2E8;
+    }
+
+    /* Iteration 2 Dual Side-by-Side Uncropped Gallery */
+    .iter-2-dual-gallery {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(16px, 2.5vw, 28px);
+      align-items: stretch;
+    }
+
+    /* Iteration 3 Bright Clarity Modal Layout */
+    .clarity-modal-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .solution-bridge-pill {
+      font-family: var(--font-mono);
+      font-size: clamp(0.92rem, 1.35vw, 1.14rem);
+      font-weight: 600;
+      color: #145850;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(42, 157, 143, 0.14);
+      border: 1.5px solid rgba(42, 157, 143, 0.36);
+    }
+
+    .clarity-modal-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink-clarity);
+    }
+
+    .solution-steps-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 22px);
+    }
+
+    .solution-step-card {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(20, 40, 50, 0.12);
+      border-top-width: 5px;
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(20, 40, 50, 0.06);
+    }
+
+    .solution-step-card--1 { border-top-color: var(--monkey-red); }
+    .solution-step-card--2 { border-top-color: var(--monkey-blue); }
+    .solution-step-card--3 { border-top-color: var(--clarity-accent); }
+
+    .step-badge-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .solution-step-card--1 .step-badge-num { color: var(--monkey-red); }
+    .solution-step-card--2 .step-badge-num { color: var(--monkey-blue); }
+    .solution-step-card--3 .step-badge-num { color: var(--clarity-accent); }
+
+    .solution-step-heading {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink-clarity);
+    }
+
+    .solution-step-desc {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.56;
+      color: var(--ink-soft);
+    }
+
+    .solution-gallery {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(18px, 2.5vw, 28px);
+      align-items: stretch;
+    }
+
+    .solution-gallery .media-contain-box {
+      flex-grow: 1;
+    }
+
+    .modal-divider {
+      width: 100%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(20, 40, 50, 0.16), transparent);
+      margin: 4px 0;
+    }
+
+    .impact-subsection {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .impact-sub-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 3vw, 2.35rem);
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink-clarity);
+      letter-spacing: -0.02em;
+    }
+
+    .impact-layout-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .impact-stats-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .impact-card-light {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(20, 40, 50, 0.12);
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(20, 40, 50, 0.06);
+    }
+
+    .impact-metric-num {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--clarity-accent);
+    }
+
+    .impact-metric-num--blue {
+      color: var(--monkey-blue);
+    }
+
+    .impact-metric-label {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--ink-clarity);
+    }
+
+    .impact-metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .impact-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(20, 40, 50, 0.09);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .impact-bar-fill {
+      height: 100%;
+      width: var(--fill-w);
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--monkey-blue), var(--clarity-accent));
+    }
+
+    /* =====================================================================
+       FULLSCREEN IMAGE LIGHTBOX MODAL (Above Iteration Modals)
+       ===================================================================== */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 12, 16, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+
+    .lightbox-overlay.is-open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: default;
+    }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
+      object-fit: contain;
+    }
+
+    .lightbox-cap {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--chalk-cream);
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      background: rgba(20, 20, 26, 0.85);
+      color: #FFF;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1040px) {
+      .switchboard-stage {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .wall-plate {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+
+      .switches-column {
+        flex-direction: row;
+        justify-content: center;
+      }
+
+      .spotlight-cards-grid {
+        grid-template-columns: 1fr;
+        padding-top: 24px;
+        gap: 74px;
+      }
+
+      .finale-grid {
+        padding-top: 86px;
+        gap: 112px;
+      }
+
+      .solution-steps-grid,
+      .solution-gallery,
+      .impact-layout-grid,
+      .iter-detail-grid,
+      .iter-2-dual-gallery {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .scene-reveal-grid,
+      .stat-evidence-row,
+      .skeptic-grid,
+      .story-dropdown-body {
+        grid-template-columns: 1fr;
+      }
+
+      .scene-hook-headline {
+        text-align: center;
+      }
+
+      .scene-teacher-bubble {
+        top: 18%;
+        right: 8%;
+      }
+
+      .step-dot {
+        width: 22px;
+        height: 22px;
+      }
+
+      .step-connector {
+        margin-top: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal-item { opacity: 1; transform: none; transition: none; }
+      .q-float, .hero-scroll-line, .spotlight-bay.is-lit .hanging-monkey-wrap { animation: none; }
+    }
+
+    .portfolio-back-pill {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(18, 22, 28, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F6EFE4;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .portfolio-back-pill:hover {
+      transform: translateY(-2px);
+      background: rgba(18, 22, 28, 0.94);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    @media (max-width: 600px) {
+      .portfolio-back-pill {
+        bottom: 14px;
+        left: 14px;
+        padding: 7px 12px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="index.html" class="portfolio-back-pill" aria-label="Back to Dipesh Ganchhaki Portfolio">&larr; Portfolio</a>
+  <!-- Fixed Top 4-Step Progress Stepper -->
+  <nav id="phase-navbar" class="progress-bar-container" aria-label="Case study sections">
+    <ol class="progress-stepper">
+      <li id="nav-step-problem" class="step step--active" data-phase="problem" aria-current="step">
+        <a href="#slide-1-hero" class="step-link" data-nav-action="scroll">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <span class="step-label">Problem</span>
+        </a>
+      </li>
+      <li id="nav-conn-1" class="step-connector" aria-hidden="true"></li>
+      <li id="nav-step-trial" class="step" data-phase="trial">
+        <a href="#slide-4-iterations" class="step-link" data-nav-action="scroll">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <span class="step-label">Trial &amp; Error</span>
+        </a>
+      </li>
+      <li id="nav-conn-2" class="step-connector" aria-hidden="true"></li>
+      <li id="nav-step-solution" class="step" data-phase="solution">
+        <button type="button" class="step-link" id="nav-btn-match-click">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <span class="step-label">Match &amp; Click</span>
+        </button>
+      </li>
+      <li id="nav-conn-3" class="step-connector" aria-hidden="true"></li>
+      <li id="nav-step-finale" class="step" data-phase="finale">
+        <a href="#slide-5-finale" class="step-link" data-nav-action="scroll">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <span class="step-label">Future Scope</span>
+        </a>
+      </li>
+    </ol>
+  </nav>
+
+  <main id="portfolio-deck" class="story-strip">
+    <!-- ===================================================================
+         SLIDE 1 — HERO COVER (CLEAN DARK FRUSTRATION ATMOSPHERIC CANVAS)
+         =================================================================== -->
+    <section id="slide-1-hero" class="slide-hero">
+      <div class="hero-beam hero-beam--left" aria-hidden="true"></div>
+      <div class="hero-beam hero-beam--right" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <h1 class="hero-title">Match &amp; Click</h1>
+        <p class="hero-tease">Good design never makes you guess.</p>
+        <p class="hero-subtitle">Fixing classroom switchboard with color-coded ceiling monkeys.</p>
+      </div>
+
+      <div class="hero-scroll-cue" aria-hidden="true">
+        <span>Scroll</span>
+        <div class="hero-scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 2 — CLASSROOM ZOOM SCENE + STRONG FIRST SENTENCE + 92% POLL
+         (Remains in Problem phase)
+         =================================================================== -->
+    <section id="slide-2-zoom" class="slide-2-wrapper" data-nav-phase="problem">
+      <!-- PART A: 360vh Sticky Scroll-Choreographed Classroom Zoom -->
+      <div id="classroom-scroll-track" class="scroll-scene-track">
+        <div class="scroll-scene-sticky">
+          <!-- Layer 1: Full Classroom Photo (zooms onto left-wall switchboard at 6% 55%) -->
+          <div id="scene-classroom" class="scene-layer-classroom">
+            <img
+              class="smart-img"
+              alt="College classroom interior"
+              data-drive-id="1_L1lDYgLFQ8EeyXtesdH-QL1lxl3EYxq"
+              data-local-src="assets/classroom_image.png"
+            >
+          </div>
+
+          <!-- Layer 2: High-Resolution Switchboard Cross-Fade -->
+          <div id="scene-switchboard" class="scene-layer-switchboard">
+            <img
+              class="smart-img"
+              alt="Close-up of unlabeled classroom switchboard"
+              data-drive-id="11DvvS8aiRyBdUwqnzT-LqLhQrMPBaXW0"
+              data-local-src="assets/switchboard.png"
+            >
+          </div>
+
+          <!-- Layer 3: Contrast Scrim -->
+          <div id="scene-scrim" class="scene-dark-scrim" aria-hidden="true"></div>
+
+          <!-- Layer 4: Teacher Speech Bubble -->
+          <div id="scene-bubble" class="scene-teacher-bubble">
+            &ldquo;Can someone switch off the lights of the front 2 rows?&rdquo;
+          </div>
+
+          <!-- Layer 5: Confused Monkey + Strong First Sentence -->
+          <div class="scene-reveal-stage">
+            <div class="scene-reveal-grid">
+              <div id="scene-hook-text" class="scene-hook-text-wrap">
+                <h2 class="scene-hook-headline">
+                  Every classroom switchboard is a daily game of <span class="highlight-coral">guess work</span> &mdash; and almost all guess wrong.
+                </h2>
+              </div>
+
+              <div id="scene-monkey" class="scene-monkey-wrap" aria-hidden="true">
+                <svg class="confused-sticker-svg" viewBox="0 0 280 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="145" cy="128" r="102" fill="rgba(255, 107, 87, 0.14)" stroke="rgba(255, 159, 67, 0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+                  <!-- Mini unlabeled switchboard on left -->
+                  <rect x="26" y="72" width="84" height="114" rx="14" fill="#2A1D24" stroke="#FF9F43" stroke-width="2.5"/>
+                  <rect x="40" y="88" width="22" height="34" rx="4" fill="#F6EFE4"/>
+                  <rect x="74" y="88" width="22" height="34" rx="4" fill="#F6EFE4"/>
+                  <rect x="40" y="136" width="22" height="34" rx="4" fill="#F6EFE4"/>
+                  <rect x="74" y="136" width="22" height="34" rx="4" fill="#FF6B57"/>
+                  <line x1="46" y1="105" x2="56" y2="105" stroke="#8C7B75" stroke-width="2"/>
+                  <line x1="80" y1="105" x2="90" y2="105" stroke="#8C7B75" stroke-width="2"/>
+                  <line x1="46" y1="153" x2="56" y2="153" stroke="#8C7B75" stroke-width="2"/>
+                  <line x1="80" y1="153" x2="90" y2="153" stroke="#FFF" stroke-width="2"/>
+
+                  <!-- Floating Question Marks -->
+                  <g class="q-float">
+                    <text x="58" y="58" fill="#FFCB56" font-family="Manrope, sans-serif" font-weight="800" font-size="30">?</text>
+                    <text x="122" y="42" fill="#FF6B57" font-family="Manrope, sans-serif" font-weight="800" font-size="36">?</text>
+                    <text x="228" y="64" fill="#FF9F43" font-family="Manrope, sans-serif" font-weight="800" font-size="26">?</text>
+                  </g>
+
+                  <!-- Scratching-Head Confused Monkey Mascot -->
+                  <g transform="translate(122, 66)">
+                    <circle cx="24" cy="54" r="16" fill="#C97B4B" stroke="#1E1318" stroke-width="3"/>
+                    <circle cx="24" cy="54" r="8" fill="#F4CFAF"/>
+                    <circle cx="106" cy="54" r="16" fill="#C97B4B" stroke="#1E1318" stroke-width="3"/>
+                    <circle cx="106" cy="54" r="8" fill="#F4CFAF"/>
+                    <ellipse cx="65" cy="126" rx="34" ry="38" fill="#A65E36" stroke="#1E1318" stroke-width="3"/>
+                    <ellipse cx="65" cy="130" rx="20" ry="24" fill="#F4CFAF"/>
+                    <circle cx="65" cy="58" r="38" fill="#B86B3E" stroke="#1E1318" stroke-width="3"/>
+                    <ellipse cx="52" cy="54" rx="16" ry="15" fill="#F4CFAF"/>
+                    <ellipse cx="78" cy="54" rx="16" ry="15" fill="#F4CFAF"/>
+                    <ellipse cx="65" cy="72" rx="24" ry="16" fill="#F4CFAF"/>
+                    <circle cx="52" cy="53" r="4.5" fill="#1E1318"/>
+                    <circle cx="78" cy="53" r="4.5" fill="#1E1318"/>
+                    <path d="M44 43 L58 46" stroke="#1E1318" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M86 41 L72 47" stroke="#1E1318" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M54 74 Q60 69 65 74 T76 74" stroke="#1E1318" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M36 118 Q10 112 -14 96" stroke="#A65E36" stroke-width="12" stroke-linecap="round" fill="none"/>
+                    <circle cx="-17" cy="94" r="7" fill="#F4CFAF" stroke="#1E1318" stroke-width="2.5"/>
+                    <path d="M94 114 Q122 86 96 28" stroke="#A65E36" stroke-width="12" stroke-linecap="round" fill="none"/>
+                    <circle cx="93" cy="24" r="7" fill="#F4CFAF" stroke="#1E1318" stroke-width="2.5"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: 92% Stat Card + WhatsApp Poll Dropdown -->
+      <div class="slide-2-stat-band">
+        <div class="section-container">
+          <div class="stat-evidence-row reveal-item">
+            <div class="stat-card-alert">
+              <div class="stat-big-num">92%</div>
+              <p class="stat-card-desc">
+                of classmates struggle to identify which switch controls which light or fan.
+              </p>
+            </div>
+
+            <details class="story-dropdown">
+              <summary class="story-dropdown-toggle">
+                <span>Want the quick proof? (WhatsApp Poll &amp; Method Note)</span>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <div class="story-dropdown-body">
+                <div class="dropdown-copy">
+                  <p><strong>Why a rapid WhatsApp poll instead of long interviews?</strong></p>
+                  <p>Across 2 years of daily classes, nearly every student and faculty member experienced the exact same trial-and-error frustration firsthand.</p>
+                  <p>Instead of spending weeks over-researching an obvious problem, a quick peer poll gave clear evidence (<strong>92% Yes</strong>) so we could jump straight into rapid physical prototyping.</p>
+                </div>
+                <div class="media-frame">
+                  <div class="media-contain-box">
+                    <img
+                      class="smart-img zoomable"
+                      alt="Classroom WhatsApp poll showing 92 percent struggle with switchboard"
+                      data-drive-id="18dNZha-rT6l6vj8VrI0FxrCsFw8lIOdX"
+                      data-local-src="../watsapp poll.jpeg"
+                      data-caption="Peer WhatsApp Poll — 92% struggle with classroom switchboard mapping"
+                    >
+                  </div>
+                  <div class="media-caption">
+                    <span>watsapp poll.jpeg</span>
+                    <a class="drive-open-link" href="https://drive.google.com/file/d/18dNZha-rT6l6vj8VrI0FxrCsFw8lIOdX/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 3 — WHY IT MATTERS (PROBLEM PHASE)
+         =================================================================== -->
+    <section id="slide-3-why" class="slide-3-why" data-nav-phase="problem">
+      <div class="section-container">
+        <div class="skeptic-grid reveal-item">
+          <div class="skeptic-copy">
+            <span class="section-pill section-pill--alert">Why It Matters</span>
+            <h2 class="skeptic-headline">&ldquo;Can&rsquo;t you just turn everything on and off?&rdquo;</h2>
+            <div class="skeptic-points">
+              <div class="skeptic-point">
+                <strong>Not when the projector is active.</strong> Presentations require the front 1&ndash;2 rows dark while back rows remain lit.
+              </div>
+              <div class="skeptic-point">
+                <strong>Also some demand fans on</strong> while the others prefer them off.
+              </div>
+            </div>
+            <div class="narrative-glue">
+              Switches have turned a 2-second task into a classroom guessing game.
+            </div>
+          </div>
+
+          <div class="reveal-item reveal-delay-1" style="width: 100%;">
+            <div class="media-frame">
+              <div class="media-contain-box">
+                <img
+                  class="smart-img zoomable"
+                  alt="Unlabeled classroom switchboard"
+                  data-drive-id="1ocUBvCSYMs9Q89yRGJjTFzqkMnhOad0E"
+                  data-local-src="../switch board/WhatsApp Image 2026-01-24 at 2.04.15 PM.jpeg"
+                  data-caption="The real classroom switchboard — zero visual mapping to ceiling lights or fans"
+                >
+              </div>
+              <div class="media-caption">
+                <span>Actual classroom switchboard</span>
+                <a class="drive-open-link" href="https://drive.google.com/file/d/12uBSX-DTjWx5DKxUTyNtoTe61rH5Rf5_/view?usp=drivesdk" target="_blank" rel="noopener">View Poster PDF &nearr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 4 — DARK INTERACTIVE SWITCHBOARD: 3 ITERATIONS (TRIAL & ERROR)
+         Switch 1 (Top) -> Card 3 | Switch 2 (Mid) -> Card 2 | Switch 3 (Bot) -> Card 1
+         =================================================================== -->
+    <section id="slide-4-iterations" class="zone-blackout">
+      <div class="section-container" style="max-width: 1260px;">
+        <div class="stage-header reveal-item">
+          <h2 class="stage-title" style="color: var(--chalk-cream);">3 Iterations.</h2>
+          <p class="stage-subtitle">Go ahead - flip a switch and click on the card.</p>
+        </div>
+
+        <div class="switchboard-stage reveal-item reveal-delay-1">
+          <!-- LEFT: Dark Wall Switch Board (NO All On / NO Reset) -->
+          <div class="wall-plate" aria-label="Unlabeled switch board">
+            <div class="plate-screws" aria-hidden="true">
+              <span class="plate-screw"></span>
+              <span class="plate-screw"></span>
+            </div>
+            <div class="plate-heading">Switch Board</div>
+
+            <div class="switches-column">
+              <!-- Switch 1 (Top) ironically spotlights Card 3 -->
+              <button
+                type="button"
+                class="rocker-switch"
+                id="dark-sw-1"
+                data-target-card="dark-card-3"
+                aria-pressed="false"
+                aria-label="Unlabeled wall switch 1"
+              >
+                <span class="rocker-face">
+                  <span class="rocker-led"></span>
+                  <span class="rocker-ridge"></span>
+                  <span style="height:4px;"></span>
+                </span>
+              </button>
+
+              <!-- Switch 2 (Middle) spotlights Card 2 -->
+              <button
+                type="button"
+                class="rocker-switch"
+                id="dark-sw-2"
+                data-target-card="dark-card-2"
+                aria-pressed="false"
+                aria-label="Unlabeled wall switch 2"
+              >
+                <span class="rocker-face">
+                  <span class="rocker-led"></span>
+                  <span class="rocker-ridge"></span>
+                  <span style="height:4px;"></span>
+                </span>
+              </button>
+
+              <!-- Switch 3 (Bottom) spotlights Card 1 -->
+              <button
+                type="button"
+                class="rocker-switch"
+                id="dark-sw-3"
+                data-target-card="dark-card-1"
+                aria-pressed="false"
+                aria-label="Unlabeled wall switch 3"
+              >
+                <span class="rocker-face">
+                  <span class="rocker-led"></span>
+                  <span class="rocker-ridge"></span>
+                  <span style="height:4px;"></span>
+                </span>
+              </button>
+            </div>
+
+            <div class="plate-screws" aria-hidden="true">
+              <span class="plate-screw"></span>
+              <span class="plate-screw"></span>
+            </div>
+          </div>
+
+          <!-- RIGHT: 3 Minimal Clickable Iteration Cards under Warm-White Spotlights -->
+          <div class="spotlight-cards-grid">
+            <!-- CARD 1: Iteration 01 (Wired to Switch 3) -->
+            <div class="spotlight-bay" id="dark-card-1">
+              <div class="ceiling-lamp" aria-hidden="true">
+                <div class="lamp-stem"></div>
+                <div class="lamp-hood"></div>
+                <div class="lamp-bulb"></div>
+              </div>
+              <div class="spotlight-cone" aria-hidden="true"></div>
+
+              <button type="button" class="minimal-iter-card" data-open-modal="modal-iter-1" aria-label="Open Iteration 01: The Numbered Classroom Map">
+                <div class="spot-card-top">
+                  <span class="spot-num">Iteration 01</span>
+                  <span class="card-open-pill">Click to open</span>
+                </div>
+                <h3 class="spot-card-title">The Numbered Classroom Map</h3>
+                <div class="spot-thumb">
+                  <img
+                    class="smart-img"
+                    alt="First solution rough numbered floor plan sketch"
+                    data-drive-id="1dQpJEFlzWEEzmlSpRVCfxAaMXvwxpBlp"
+                    data-local-src="../first solution.jpeg"
+                  >
+                </div>
+              </button>
+            </div>
+
+            <!-- CARD 2: Iteration 02 (Wired to Switch 2) -->
+            <div class="spotlight-bay" id="dark-card-2">
+              <div class="ceiling-lamp" aria-hidden="true">
+                <div class="lamp-stem"></div>
+                <div class="lamp-hood"></div>
+                <div class="lamp-bulb"></div>
+              </div>
+              <div class="spotlight-cone" aria-hidden="true"></div>
+
+              <button type="button" class="minimal-iter-card" data-open-modal="modal-iter-2" aria-label="Open Iteration 02: Color Monkeys Holding Objects">
+                <div class="spot-card-top">
+                  <span class="spot-num">Iteration 02</span>
+                  <span class="card-open-pill">Click to open</span>
+                </div>
+                <h3 class="spot-card-title">Color Monkeys Holding Objects</h3>
+                <div class="spot-thumb">
+                  <img
+                    class="smart-img"
+                    alt="Colored monkeys holding banana, apple, basketball props"
+                    data-drive-id="1L_i2zmVzmLyXRyZB0bnWthABMgLRNsE2"
+                    data-local-src="../monkey/IMG20260128140234.jpg.jpeg"
+                  >
+                </div>
+              </button>
+            </div>
+
+            <!-- CARD 3: Iteration 03 (Ironically wired to Switch 1) -->
+            <div class="spotlight-bay" id="dark-card-3">
+              <div class="ceiling-lamp" aria-hidden="true">
+                <div class="lamp-stem"></div>
+                <div class="lamp-hood"></div>
+                <div class="lamp-bulb"></div>
+              </div>
+              <div class="spotlight-cone" aria-hidden="true"></div>
+
+              <button type="button" class="minimal-iter-card" data-open-modal="modal-iter-3" aria-label="Open Iteration 03: Pure Color-Coded Monkeys">
+                <div class="spot-card-top">
+                  <span class="spot-num">Iteration 03</span>
+                  <span class="card-open-pill">Click to open</span>
+                </div>
+                <h3 class="spot-card-title">Pure Color-Coded Monkeys</h3>
+                <div class="spot-thumb">
+                  <img
+                    class="smart-img"
+                    alt="Clean solid red monkey without distracting objects mounted on fan"
+                    data-drive-id="1YId7Tzo-NrIi3uieUf0A-v-sim_ITbvL"
+                    data-local-src="../monkey/red monkey with no object.jpeg"
+                  >
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 5 — FUTURE SCOPE FINALE (JUMBLED COLOR-CODED SWITCH BOARD)
+         Switch 1 (GOLD) -> Card 3 | Switch 2 (RED) -> Card 1 | Switch 3 (BLUE) -> Card 2
+         100% Vivid Monkeys (unaffected by light) + Neutral Warm-White Spotlights
+         =================================================================== -->
+    <section id="slide-5-finale" class="zone-finale">
+      <div class="section-container" style="max-width: 1260px;">
+        <div class="stage-header reveal-item">
+          <h2 class="stage-title" style="color: #F4FBF9;">What more could be done?</h2>
+          <p class="stage-subtitle" style="color: rgba(235, 248, 245, 0.8);">
+            Match a switch color to a monkey &mdash; zero guessing.
+          </p>
+        </div>
+
+        <div class="switchboard-stage reveal-item reveal-delay-1">
+          <!-- LEFT: Bright Clarity Wall Switch Board (Jumbled 1:1 Mapping, NO All On / NO Reset) -->
+          <div class="wall-plate wall-plate--clarity" aria-label="Color-coded switch board">
+            <div class="plate-screws" aria-hidden="true">
+              <span class="plate-screw"></span>
+              <span class="plate-screw"></span>
+            </div>
+            <div class="plate-heading">Switch Board</div>
+
+            <div class="switches-column">
+              <!-- SWITCH 1 (TOP — GOLD #F4B942) -> CARD 3 (Closing Sticker) -->
+              <button
+                type="button"
+                class="rocker-switch"
+                data-swatch="gold"
+                data-target-card="finale-card-3"
+                aria-pressed="false"
+                aria-label="Gold color-coded switch for Closing Note"
+              >
+                <span class="rocker-face">
+                  <span class="rocker-led"></span>
+                  <span class="rocker-color-strip" style="background-color: #F4B942;"></span>
+                  <span class="rocker-ridge"></span>
+                </span>
+              </button>
+
+              <!-- SWITCH 2 (MIDDLE — RED #E64942) -> CARD 1 (Future Scope 01) -->
+              <button
+                type="button"
+                class="rocker-switch"
+                data-swatch="red"
+                data-target-card="finale-card-1"
+                aria-pressed="false"
+                aria-label="Red color-coded switch for Future Scope 01"
+              >
+                <span class="rocker-face">
+                  <span class="rocker-led"></span>
+                  <span class="rocker-color-strip" style="background-color: #E64942;"></span>
+                  <span class="rocker-ridge"></span>
+                </span>
+              </button>
+
+              <!-- SWITCH 3 (BOTTOM — BLUE #2589BD) -> CARD 2 (Future Scope 02) -->
+              <button
+                type="button"
+                class="rocker-switch"
+                data-swatch="blue"
+                data-target-card="finale-card-2"
+                aria-pressed="false"
+                aria-label="Blue color-coded switch for Future Scope 02"
+              >
+                <span class="rocker-face">
+                  <span class="rocker-led"></span>
+                  <span class="rocker-color-strip" style="background-color: #2589BD;"></span>
+                  <span class="rocker-ridge"></span>
+                </span>
+              </button>
+            </div>
+
+            <div class="plate-screws" aria-hidden="true">
+              <span class="plate-screw"></span>
+              <span class="plate-screw"></span>
+            </div>
+          </div>
+
+          <!-- RIGHT: 3 Cards with 100% Vivid Hanging Monkeys + Neutral Warm-White Spotlights -->
+          <div class="spotlight-cards-grid finale-grid">
+            <!-- FINALE CARD 1: VIVID RED MONKEY (#E64942, Lit by Switch 2) -->
+            <div class="spotlight-bay" id="finale-card-1">
+              <div class="hanging-monkey-wrap" aria-hidden="true">
+                <svg width="78" height="86" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M40 2 Q48 16 40 28" stroke="#E64942" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="22" cy="40" r="9" fill="#E64942"/>
+                  <circle cx="58" cy="40" r="9" fill="#E64942"/>
+                  <circle cx="40" cy="42" r="18" fill="#E64942"/>
+                  <ellipse cx="40" cy="70" rx="14" ry="15" fill="#E64942"/>
+                  <circle cx="34" cy="40" r="2.6" fill="#FFFFFF"/>
+                  <circle cx="46" cy="40" r="2.6" fill="#FFFFFF"/>
+                  <path d="M35 48 Q40 53 45 48" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="ceiling-lamp" aria-hidden="true">
+                <div class="lamp-stem"></div>
+                <div class="lamp-hood"></div>
+                <div class="lamp-bulb"></div>
+              </div>
+              <div class="spotlight-cone" aria-hidden="true"></div>
+
+              <article class="spot-card--finale">
+                <div class="spot-card-top">
+                  <span class="spot-num">Future Scope 01</span>
+                  <span class="status-badge status-badge--red">Hardware</span>
+                </div>
+                <h3 class="spot-card-title">Recycled Cardboard Clay or 3D Printed</h3>
+                <p class="spot-card-text">
+                  More sturdy than paper cutouts.
+                </p>
+                <div class="spot-thumb-dual" style="margin-top: auto;">
+                  <div class="spot-thumb">
+                    <img
+                      class="smart-img zoomable"
+                      alt="Wet mashed recycled cardboard clay preparation"
+                      data-drive-id="1dsI6MFbY9PO3IZTd_169fCyUKbsLdrI9"
+                      data-local-src="../cardboard.jpeg"
+                      data-caption="Cardboard clay fabrication — mashed recycled cardboard mesh"
+                    >
+                  </div>
+                  <div class="spot-thumb">
+                    <img
+                      class="smart-img zoomable"
+                      alt="Dry molded cardboard clay prototype"
+                      data-drive-id="1Gl5k9Oc-ouz2KEe_5n60BJgJIVvNYwTb"
+                      data-local-src="../dry cardboard.jpeg"
+                      data-caption="Dry cardboard clay — featherlight and sturdy for ceiling fans"
+                    >
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- FINALE CARD 2: VIVID BLUE MONKEY (#2589BD, Lit by Switch 3) -->
+            <div class="spotlight-bay" id="finale-card-2">
+              <div class="hanging-monkey-wrap" aria-hidden="true">
+                <svg width="78" height="86" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M40 2 Q32 16 40 28" stroke="#2589BD" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="22" cy="40" r="9" fill="#2589BD"/>
+                  <circle cx="58" cy="40" r="9" fill="#2589BD"/>
+                  <circle cx="40" cy="42" r="18" fill="#2589BD"/>
+                  <ellipse cx="40" cy="70" rx="14" ry="15" fill="#2589BD"/>
+                  <circle cx="34" cy="40" r="2.6" fill="#FFFFFF"/>
+                  <circle cx="46" cy="40" r="2.6" fill="#FFFFFF"/>
+                  <path d="M35 48 Q40 53 45 48" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="ceiling-lamp" aria-hidden="true">
+                <div class="lamp-stem"></div>
+                <div class="lamp-hood"></div>
+                <div class="lamp-bulb"></div>
+              </div>
+              <div class="spotlight-cone" aria-hidden="true"></div>
+
+              <article class="spot-card--finale">
+                <div class="spot-card-top">
+                  <span class="spot-num">Future Scope 02</span>
+                  <span class="status-badge status-badge--blue">Scalable</span>
+                </div>
+                <h3 class="spot-card-title">Various Themes</h3>
+                <p class="spot-card-text">
+                  It is not limited to monkeys. You can have different animals or even non-living things as long as each object is distinct and easy to identify.
+                </p>
+                <div class="theme-chips" style="margin-top: auto;">
+                  <span class="theme-chip">&#x1F989; Wildlife</span>
+                  <span class="theme-chip">&#x2B50; Geometric</span>
+                  <span class="theme-chip">&#x1F343; Botanical</span>
+                  <span class="theme-chip">&#x1F680; Space</span>
+                </div>
+              </article>
+            </div>
+
+            <!-- FINALE CARD 3: VIVID GOLD MONKEY (#F4B942, Lit by Switch 1) -->
+            <div class="spotlight-bay" id="finale-card-3">
+              <div class="hanging-monkey-wrap" aria-hidden="true">
+                <svg width="78" height="86" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M40 2 Q48 16 40 28" stroke="#F4B942" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="22" cy="40" r="9" fill="#F4B942"/>
+                  <circle cx="58" cy="40" r="9" fill="#F4B942"/>
+                  <circle cx="40" cy="42" r="18" fill="#F4B942"/>
+                  <ellipse cx="40" cy="70" rx="14" ry="15" fill="#F4B942"/>
+                  <circle cx="34" cy="40" r="2.6" fill="#142832"/>
+                  <circle cx="46" cy="40" r="2.6" fill="#142832"/>
+                  <path d="M35 48 Q40 53 45 48" stroke="#142832" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="ceiling-lamp" aria-hidden="true">
+                <div class="lamp-stem"></div>
+                <div class="lamp-hood"></div>
+                <div class="lamp-bulb"></div>
+              </div>
+              <div class="spotlight-cone" aria-hidden="true"></div>
+
+              <article class="spot-card--finale">
+                <div class="spot-card-top">
+                  <span class="spot-num">Closing Note</span>
+                  <span class="status-badge status-badge--gold">Solved</span>
+                </div>
+
+                <div class="closing-sticker-stage">
+                  <!-- Unmistakable Side-Profile Thumbs-Up Solid Gold Monkey SVG -->
+                  <svg class="closing-thumbs-svg" viewBox="0 0 220 156" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Solid gold monkey giving a clear side-profile thumbs up">
+                    <circle cx="96" cy="78" r="66" fill="rgba(244, 185, 66, 0.22)"/>
+                    <!-- Ears -->
+                    <circle cx="40" cy="60" r="15" fill="#F4B942" stroke="#142832" stroke-width="3.5"/>
+                    <circle cx="116" cy="60" r="15" fill="#F4B942" stroke="#142832" stroke-width="3.5"/>
+                    <!-- Body -->
+                    <ellipse cx="78" cy="122" rx="33" ry="27" fill="#F4B942" stroke="#142832" stroke-width="3.5"/>
+                    <!-- Head -->
+                    <circle cx="78" cy="64" r="35" fill="#F4B942" stroke="#142832" stroke-width="3.5"/>
+                    <!-- Happy Wink & Smile -->
+                    <circle cx="66" cy="59" r="4.5" fill="#142832"/>
+                    <path d="M84 59 Q90 53 96 59" stroke="#142832" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <path d="M64 73 Q78 86 92 73" stroke="#142832" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+
+                    <!-- Extended Arm -->
+                    <path d="M104 114 Q122 110 134 98" stroke="#F4B942" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M104 114 Q122 110 134 98" stroke="#142832" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+
+                    <!-- Clear Side-Profile Thumbs-Up Fist:
+                         Distinct angled thumb on top-left + 4 stacked horizontal curled fingers on the right -->
+                    <g transform="translate(130, 48)">
+                      <!-- Palm / Wrist Base -->
+                      <path d="M4 34 L12 24 L30 24 L30 58 L6 58 Z" fill="#F4B942" stroke="#142832" stroke-width="3.2" stroke-linejoin="round"/>
+                      <!-- Angled Thumb pointing upward from top-left of fist -->
+                      <path d="M10 27 L17 7 C19 1 29 3 27 11 L23 25" fill="#F4B942" stroke="#142832" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <!-- 4 Horizontally Stacked Curled Fingers on right side of fist -->
+                      <rect x="26" y="24" width="24" height="9" rx="4.5" fill="#F4B942" stroke="#142832" stroke-width="3"/>
+                      <rect x="27" y="33" width="25" height="9" rx="4.5" fill="#F4B942" stroke="#142832" stroke-width="3"/>
+                      <rect x="26" y="42" width="23" height="9" rx="4.5" fill="#F4B942" stroke="#142832" stroke-width="3"/>
+                      <rect x="24" y="51" width="19" height="8.5" rx="4.2" fill="#F4B942" stroke="#142832" stroke-width="3"/>
+                    </g>
+
+                    <!-- Sparkles -->
+                    <path d="M22 28 L26 18 L30 28 L40 32 L30 36 L26 46 L22 36 L12 32 Z" fill="#2A9D8F"/>
+                    <circle cx="186" cy="34" r="5" fill="#E64942"/>
+                    <circle cx="198" cy="48" r="3.5" fill="#2589BD"/>
+                  </svg>
+
+                  <div class="closing-speech-bubble">
+                    &ldquo;No guessing. <span>Just match &amp; click.</span>&rdquo;
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODAL 1 — ITERATION 01 (KEEP TOP NAV ON TRIAL & ERROR)
+       ===================================================================== -->
+  <div id="modal-iter-1" class="iter-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-iter-1-title">
+    <div class="iter-modal-dialog iter-modal-dialog--dark">
+      <div class="modal-header">
+        <button type="button" class="modal-back-btn" data-close-modal>&larr; Go Back</button>
+        <span class="status-badge status-badge--fail">Iteration 01 &bull; Failed</span>
+        <button type="button" class="modal-close-x" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-scroll-body">
+        <div class="iter-detail-grid">
+          <div class="media-frame">
+            <div class="media-contain-box">
+              <img
+                class="smart-img zoomable"
+                alt="Rough numbered classroom floor plan sketch"
+                data-drive-id="1dQpJEFlzWEEzmlSpRVCfxAaMXvwxpBlp"
+                data-local-src="../first solution.jpeg"
+                data-caption="Iteration 01 — Rough spatial floor plan numbering every fan and light"
+              >
+            </div>
+            <div class="media-caption">
+              <span>first solution.jpeg</span>
+              <a class="drive-open-link" href="https://drive.google.com/file/d/1dQpJEFlzWEEzmlSpRVCfxAaMXvwxpBlp/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+            </div>
+          </div>
+
+          <div class="iter-detail-copy">
+            <h2 id="modal-iter-1-title" class="iter-detail-title">The Numbered Classroom Map</h2>
+            <p class="iter-detail-p">Sketched a spatial floor plan numbering every fan and light, then applied corresponding numbers to the switchboard.</p>
+            <p class="iter-detail-p">Quick test with 5 students failed &mdash; feedback: &ldquo;Confusing.&rdquo;</p>
+            <div class="iter-insight-box">
+              <strong>Key Insight:</strong> Abstract spatial numbers force users to perform a 2D-to-3D mental mapping of the ceiling. Abandoned immediately.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2 — ITERATION 02 (KEEP TOP NAV ON TRIAL & ERROR, BOTH IMAGES)
+       ===================================================================== -->
+  <div id="modal-iter-2" class="iter-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-iter-2-title">
+    <div class="iter-modal-dialog iter-modal-dialog--amber">
+      <div class="modal-header">
+        <button type="button" class="modal-back-btn" data-close-modal>&larr; Go Back</button>
+        <span class="status-badge status-badge--clutter">Iteration 02 &bull; Visual Noise</span>
+        <button type="button" class="modal-close-x" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-scroll-body">
+        <div class="iter-detail-copy" style="max-width: 960px;">
+          <h2 id="modal-iter-2-title" class="iter-detail-title">Color Monkeys Holding Objects</h2>
+          <p class="iter-detail-p">
+            Colored monkeys were designed holding distinct props (apple, banana, basketball) as secondary signifiers on both the ceiling fans and the switchboard.
+          </p>
+          <div class="iter-insight-box iter-insight-box--amber">
+            <strong>Quick Test Surprise:</strong> Testers fixated on the objects in the monkeys&rsquo; hands rather than reading the primary color cue. The intended backup cue created visual clutter.
+          </div>
+          <div class="iter-refinement-box">
+            <strong>Refinement:</strong> Stripped away all prop objects and kept pure, solid colors.
+          </div>
+        </div>
+
+        <!-- BOTH Uncropped Side-by-Side Images -->
+        <div class="iter-2-dual-gallery">
+          <div class="media-frame">
+            <div class="media-contain-box">
+              <img
+                class="smart-img zoomable"
+                alt="Colored monkey holding objects mounted on ceiling fan"
+                data-drive-id="1L_i2zmVzmLyXRyZB0bnWthABMgLRNsE2"
+                data-local-src="../monkey/IMG20260128140234.jpg.jpeg"
+                data-caption="Iteration 02 — Monkey with objects mounted on ceiling fan"
+              >
+            </div>
+            <div class="media-caption">
+              <span>Monkey with Objects</span>
+              <a class="drive-open-link" href="https://drive.google.com/file/d/1L_i2zmVzmLyXRyZB0bnWthABMgLRNsE2/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+            </div>
+          </div>
+
+          <div class="media-frame">
+            <div class="media-contain-box">
+              <img
+                class="smart-img zoomable"
+                alt="Switchboard labeled with objects matching the monkeys"
+                data-drive-id="1y-1iOB42cXVoLC_CngcA6kAvDL1-HwhZ"
+                data-local-src="../switch board/IMG20260128140229.jpg.jpeg"
+                data-caption="Iteration 02 — Switchboard labeled with matching objects"
+              >
+            </div>
+            <div class="media-caption">
+              <span>Switchboard with Objects</span>
+              <a class="drive-open-link" href="https://drive.google.com/file/d/1y-1iOB42cXVoLC_CngcA6kAvDL1-HwhZ/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3 — ITERATION 03 (BRIGHT CLARITY THEME + TOP NAV -> MATCH & CLICK)
+       ===================================================================== -->
+  <div id="modal-iter-3" class="iter-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-iter-3-title">
+    <div class="iter-modal-dialog iter-modal-dialog--clarity">
+      <div class="modal-header">
+        <button type="button" class="modal-back-btn" data-close-modal>&larr; Go Back</button>
+        <span class="section-pill section-pill--clarity">Iteration 03 &bull; Match &amp; Click</span>
+        <button type="button" class="modal-close-x" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-scroll-body">
+        <div class="clarity-modal-hero">
+          <span class="solution-bridge-pill">So I hired a crew of ceiling monkeys &#x1F412; to point the way.</span>
+          <h2 id="modal-iter-3-title" class="clarity-modal-title">Color Coded. Zero Guesswork.</h2>
+        </div>
+
+        <div class="solution-steps-grid">
+          <div class="solution-step-card solution-step-card--1">
+            <span class="step-badge-num">01 &bull; LOOK UP</span>
+            <h3 class="solution-step-heading">Ceiling Marker</h3>
+            <p class="solution-step-desc">Each ceiling fan receives a bold, solid-color monkey marker.</p>
+          </div>
+          <div class="solution-step-card solution-step-card--2">
+            <span class="step-badge-num">02 &bull; LOOK DOWN</span>
+            <h3 class="solution-step-heading">Matching Switch</h3>
+            <p class="solution-step-desc">The matching switch receives the exact same solid-color accent strip.</p>
+          </div>
+          <div class="solution-step-card solution-step-card--3">
+            <span class="step-badge-num">03 &bull; MATCH &amp; CLICK</span>
+            <h3 class="solution-step-heading">Direct Semiotic Link</h3>
+            <p class="solution-step-desc">Color becomes the direct <strong>Signifier &rarr; Signified</strong> link &mdash; zero guesswork.</p>
+          </div>
+        </div>
+
+        <!-- Uncropped Visual Showcase (object-fit: contain inside white containers) -->
+        <div class="solution-gallery">
+          <div class="media-frame media-frame--light">
+            <div class="media-contain-box">
+              <img
+                class="smart-img zoomable"
+                alt="Redesigned color-coded classroom switchboard"
+                data-drive-id="1ZxzM_P9JoXVvipKJ8eSdT9j62yANSGas"
+                data-local-src="../switch board/new switch board 2.png"
+                data-caption="Redesigned color-coded classroom switchboard — full uncropped layout"
+              >
+            </div>
+            <div class="media-caption">
+              <span>Redesigned Color-Coded Switchboard</span>
+              <a class="drive-open-link" href="https://drive.google.com/file/d/1ZxzM_P9JoXVvipKJ8eSdT9j62yANSGas/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+            </div>
+          </div>
+
+          <div class="media-frame media-frame--light">
+            <div class="media-contain-box">
+              <img
+                class="smart-img zoomable"
+                alt="Red monkey hanging on ceiling fan without distracting objects"
+                data-drive-id="1YId7Tzo-NrIi3uieUf0A-v-sim_ITbvL"
+                data-local-src="../monkey/red monkey with no object.jpeg"
+                data-caption="Red Monkey Hanging on Fan — zero distracting props"
+              >
+            </div>
+            <div class="media-caption">
+              <span>Monkey on Fan</span>
+              <a class="drive-open-link" href="https://drive.google.com/file/d/1YId7Tzo-NrIi3uieUf0A-v-sim_ITbvL/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-divider"></div>
+
+        <!-- Quick Validation & Impact (ONLY 1 classroom test photo, NO prop-sheet dropdown) -->
+        <div class="impact-subsection">
+          <span class="section-pill section-pill--clarity">Quick Validation &amp; Real-World Impact</span>
+          <h3 class="impact-sub-title">Once the color link clicks, your hand stops thinking.</h3>
+
+          <div class="impact-layout-grid">
+            <div class="impact-stats-col">
+              <div class="impact-card-light">
+                <div class="impact-metric-num">80%</div>
+                <div class="impact-metric-label">Successful First-Try Adoption</div>
+                <p class="impact-metric-sub">
+                  Students spotted the fan&rsquo;s monkey color and hit the exact switch without trial and error.
+                </p>
+                <div class="impact-bar-track">
+                  <div class="impact-bar-fill" style="--fill-w: 80%;"></div>
+                </div>
+              </div>
+
+              <div class="impact-card-light">
+                <div class="impact-metric-num impact-metric-num--blue">~1 min</div>
+                <div class="impact-metric-label">Learning Curve</div>
+                <p class="impact-metric-sub">
+                  Progresses quickly from conscious color-matching to intuitive, subconscious selection.
+                </p>
+                <div class="impact-bar-track">
+                  <div class="impact-bar-fill" style="--fill-w: 94%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="media-frame media-frame--light">
+              <div class="media-contain-box">
+                <img
+                  class="smart-img zoomable"
+                  alt="In-classroom user testing with students"
+                  data-drive-id="1GdveqR-7pYK6nBrW-OMPvjJ-k2LzGIyF"
+                  data-local-src="../user testing/IMG20260128145401.jpg.jpeg"
+                  data-caption="In-classroom user testing — real-world validation"
+                >
+              </div>
+              <div class="media-caption">
+                <span>Live Classroom User Testing</span>
+                <a class="drive-open-link" href="https://drive.google.com/file/d/1GdveqR-7pYK6nBrW-OMPvjJ-k2LzGIyF/view?usp=drivesdk" target="_blank" rel="noopener">Open &nearr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Zoom Lightbox -->
+  <div id="lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Expanded image view">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close image">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="">
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // =====================================================================
+      // 1. RESILIENT SMART IMAGE LOADER
+      // Drive lh3 -> Drive thumbnail -> Local relative path -> Fallback card
+      // =====================================================================
+      function loadSmartImage(img) {
+        const driveId = img.dataset.driveId;
+        const localSrc = img.dataset.localSrc;
+        const candidates = [];
+        if (driveId) {
+          candidates.push(`https://lh3.googleusercontent.com/d/${driveId}=w1600`);
+          candidates.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`);
+        }
+        if (localSrc) candidates.push(localSrc);
+
+        let idx = 0;
+        const tryNext = () => {
+          if (idx < candidates.length) {
+            img.src = candidates[idx++];
+          } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'img-fallback-card';
+            const label = img.alt || 'Project visual';
+            const linkHtml = driveId
+              ? `<a class="drive-open-link" href="https://drive.google.com/file/d/${driveId}/view?usp=drivesdk" target="_blank" rel="noopener">Open in Google Drive &nearr;</a>`
+              : '';
+            fallback.innerHTML = `<span>${label}</span>${linkHtml}`;
+            img.replaceWith(fallback);
+          }
+        };
+
+        img.onerror = tryNext;
+        tryNext();
+      }
+
+      document.querySelectorAll('img.smart-img').forEach(loadSmartImage);
+
+      // =====================================================================
+      // 2. SLIDE 2 SCROLL-CHOREOGRAPHED CLASSROOM ZOOM SCENE (rAF)
+      // p = 0.00..0.24: Teacher speech bubble pops up over teacher
+      // p = 0.24..0.52: Bubble fades out; classroom zooms 1->3.4x onto 6% 55%;
+      //                 switchboard.png & dark scrim cross-fade in
+      // p = 0.52..0.72: Confused Monkey pops up (scale 0.65->1, opacity 0->1)
+      // p = 0.70..1.00: Strong first sentence fades/slides in beside monkey
+      // =====================================================================
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      const scrollTrack = document.getElementById('classroom-scroll-track');
+      const elClassroom = document.getElementById('scene-classroom');
+      const elSwitchboard = document.getElementById('scene-switchboard');
+      const elScrim = document.getElementById('scene-scrim');
+      const elBubble = document.getElementById('scene-bubble');
+      const elMonkey = document.getElementById('scene-monkey');
+      const elHookText = document.getElementById('scene-hook-text');
+
+      function updateScrollScene() {
+        if (!scrollTrack) return;
+        const rect = scrollTrack.getBoundingClientRect();
+        const scrollable = scrollTrack.offsetHeight - window.innerHeight;
+        const p = scrollable > 0 ? clamp01(-rect.top / scrollable) : 0;
+
+        // Phase 1 (0.00 -> 0.24): Speech bubble pops up and stays crisp
+        const bubbleIn = easeOutCubic(clamp01(p / 0.09));
+        const bubbleOut = 1 - clamp01((p - 0.22) / 0.08);
+        const bubbleOpacity = bubbleIn * bubbleOut;
+        const bubbleY = lerp(18, 0, bubbleIn) - lerp(0, 14, 1 - bubbleOut);
+        if (elBubble) {
+          elBubble.style.opacity = bubbleOpacity.toFixed(3);
+          elBubble.style.transform = `translate3d(0, ${bubbleY.toFixed(1)}px, 0) scale(${lerp(0.92, 1, bubbleIn).toFixed(3)})`;
+        }
+
+        // Phase 2 (0.24 -> 0.52): Classroom zoom 1 -> 3.4 + switchboard & scrim cross-fade
+        const zoomT = easeInOutCubic(clamp01((p - 0.24) / 0.28));
+        const zoomScale = lerp(1, 3.4, zoomT);
+        if (elClassroom) {
+          elClassroom.style.transform = `scale(${zoomScale.toFixed(4)})`;
+          elClassroom.style.opacity = lerp(1, 0.22, clamp01((p - 0.36) / 0.16)).toFixed(3);
+        }
+
+        const swFade = easeInOutCubic(clamp01((p - 0.30) / 0.22));
+        if (elSwitchboard) elSwitchboard.style.opacity = swFade.toFixed(3);
+        if (elScrim) elScrim.style.opacity = swFade.toFixed(3);
+
+        // Phase 3 (0.52 -> 0.72): Confused Monkey pops up
+        const monkeyT = easeOutCubic(clamp01((p - 0.52) / 0.20));
+        if (elMonkey) {
+          elMonkey.style.opacity = monkeyT.toFixed(3);
+          elMonkey.style.transform = `scale(${lerp(0.65, 1, monkeyT).toFixed(3)})`;
+        }
+
+        // Phase 4 (0.70 -> 1.00): Strong first sentence fades & slides in
+        const hookT = easeOutCubic(clamp01((p - 0.70) / 0.22));
+        if (elHookText) {
+          elHookText.style.opacity = hookT.toFixed(3);
+          elHookText.style.transform = `translate3d(0, ${lerp(28, 0, hookT).toFixed(1)}px, 0)`;
+        }
+      }
+
+      // =====================================================================
+      // 3. DETERMINISTIC SCROLL-BASED TOP NAV LOGIC
+      // Uses getBoundingClientRect().top vs window.innerHeight * 0.42
+      // Problem: Slides 1, 2 & 3 (including Why It Matters)
+      // Trial & Error: Slide 4 (+ Iteration 1 & 2 modals)
+      // Match & Click: ONLY when Iteration 3 modal is open
+      // Future Scope: Slide 5
+      // =====================================================================
+      const navbar = document.getElementById('phase-navbar');
+      const phases = ['problem', 'trial', 'solution', 'finale'];
+      const secIterations = document.getElementById('slide-4-iterations');
+      const secFinale = document.getElementById('slide-5-finale');
+      let activeModalId = null;
+
+      function applyNavVisuals(activePhase, isLight) {
+        const activeIndex = phases.indexOf(activePhase);
+        phases.forEach((p, idx) => {
+          const stepEl = document.getElementById(`nav-step-${p}`);
+          if (!stepEl) return;
+          stepEl.classList.toggle('step--active', idx === activeIndex);
+          stepEl.classList.toggle('step--completed', idx < activeIndex);
+          if (idx === activeIndex) {
+            stepEl.setAttribute('aria-current', 'step');
+          } else {
+            stepEl.removeAttribute('aria-current');
+          }
+        });
+
+        for (let i = 1; i <= 3; i++) {
+          const conn = document.getElementById(`nav-conn-${i}`);
+          if (conn) conn.classList.toggle('step-connector--completed', i <= activeIndex);
+        }
+
+        if (navbar) {
+          navbar.classList.toggle('nav--light', Boolean(isLight));
+        }
+      }
+
+      function computeScrollNavPhase() {
+        const threshold = window.innerHeight * 0.42;
+        if (secFinale && secFinale.getBoundingClientRect().top <= threshold) {
+          return 'finale';
+        }
+        if (secIterations && secIterations.getBoundingClientRect().top <= threshold) {
+          return 'trial';
+        }
+        return 'problem';
+      }
+
+      function syncNavState() {
+        if (navbar) {
+          navbar.classList.toggle('is-scrolled', window.scrollY > 28);
+        }
+        if (activeModalId === 'modal-iter-3') {
+          applyNavVisuals('solution', true);
+          return;
+        }
+        if (activeModalId === 'modal-iter-1' || activeModalId === 'modal-iter-2') {
+          applyNavVisuals('trial', false);
+          return;
+        }
+        applyNavVisuals(computeScrollNavPhase(), false);
+      }
+
+      // =====================================================================
+      // 4. ITERATION POP-UP DIALOG MODALS
+      // =====================================================================
+      function openIterationModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        document.querySelectorAll('.iter-modal-backdrop.is-open').forEach((m) => m.classList.remove('is-open'));
+        modal.classList.add('is-open');
+        const body = modal.querySelector('.modal-scroll-body');
+        if (body) body.scrollTop = 0;
+        activeModalId = modalId;
+        document.body.classList.add('modal-open');
+        syncNavState();
+      }
+
+      function closeAllIterationModals() {
+        document.querySelectorAll('.iter-modal-backdrop.is-open').forEach((m) => m.classList.remove('is-open'));
+        activeModalId = null;
+        document.body.classList.remove('modal-open');
+        syncNavState();
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach((cardBtn) => {
+        cardBtn.addEventListener('click', () => {
+          openIterationModal(cardBtn.dataset.openModal);
+        });
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((closeBtn) => {
+        closeBtn.addEventListener('click', closeAllIterationModals);
+      });
+
+      document.querySelectorAll('.iter-modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllIterationModals();
+        });
+      });
+
+      const navMatchClickBtn = document.getElementById('nav-btn-match-click');
+      if (navMatchClickBtn) {
+        navMatchClickBtn.addEventListener('click', () => {
+          if (secIterations) {
+            secIterations.scrollIntoView({ behavior: 'smooth' });
+          }
+          const sw1 = document.getElementById('dark-sw-1');
+          const bay3 = document.getElementById('dark-card-3');
+          if (sw1 && !sw1.classList.contains('is-on')) {
+            sw1.classList.add('is-on');
+            sw1.setAttribute('aria-pressed', 'true');
+            if (bay3) bay3.classList.add('is-lit');
+          }
+          openIterationModal('modal-iter-3');
+        });
+      }
+
+      document.querySelectorAll('[data-nav-action="scroll"]').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (activeModalId) closeAllIterationModals();
+        });
+      });
+
+      // =====================================================================
+      // 5. TACTILE ROCKER SWITCHES + SYNTHESIZED AUDIO CLICK
+      // =====================================================================
+      let audioCtx = null;
+      function playSwitchClick(isOn) {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(isOn ? 520 : 340, now);
+          osc.frequency.exponentialRampToValueAtTime(isOn ? 140 : 95, now + 0.045);
+
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } catch (_) {
+          // Silently ignore if audio is blocked
+        }
+      }
+
+      document.querySelectorAll('.rocker-switch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextState = !btn.classList.contains('is-on');
+          btn.classList.toggle('is-on', nextState);
+          btn.setAttribute('aria-pressed', String(nextState));
+
+          const targetId = btn.dataset.targetCard;
+          const bay = targetId ? document.getElementById(targetId) : null;
+          if (bay) bay.classList.toggle('is-lit', nextState);
+
+          playSwitchClick(nextState);
+        });
+      });
+
+      // =====================================================================
+      // 6. SCROLL LOOP & REVEAL ANIMATIONS
+      // =====================================================================
+      let ticking = false;
+      function onScrollOrResize() {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            updateScrollScene();
+            syncNavState();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }
+
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize, { passive: true });
+      updateScrollScene();
+      syncNavState();
+
+      const revealEls = document.querySelectorAll('.reveal-item');
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+      revealEls.forEach((el) => revealObserver.observe(el));
+
+      // =====================================================================
+      // 7. FULLSCREEN IMAGE LIGHTBOX
+      // =====================================================================
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCap = document.getElementById('lightbox-cap');
+      const lightboxClose = document.getElementById('lightbox-close');
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        if (lightboxImg) lightboxImg.src = '';
+      }
+
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest('img.zoomable');
+        if (img && img.src && lightbox && lightboxImg) {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt || '';
+          if (lightboxCap) lightboxCap.textContent = img.dataset.caption || img.alt || '';
+          lightbox.classList.add('is-open');
+        }
+      });
+
+      if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (lightbox && lightbox.classList.contains('is-open')) {
+            closeLightbox();
+          } else if (activeModalId) {
+            closeAllIterationModals();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
